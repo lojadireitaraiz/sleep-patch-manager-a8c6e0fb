@@ -14,4 +14,6 @@
 - [x] Gateway switched back LiberPay -> VizzionPay (Pix + card live); test Pix created
 - [x] Project is on GitHub, public: https://github.com/projetoslovable2027-web/sleep-patch-manager (262 files, contents verified identical to the project)
 - [x] Own checkout page /checkout (Identificação → Entrega → Pagamento Pix + resumo) in the store's design, replacing the Vega-link idea
+- [x] All work committed locally (HEAD 686e667); Vercel build verified: `NITRO_PRESET=vercel` emits `.vercel/output`
+- [ ] Vercel deploy: connect Git sync (Project settings → Git), then point Vercel at the new repo with `NITRO_PRESET=vercel` + VizzionPay/X keys as env vars
 - [ ] Card on VizzionPay — account has no card acquirer enabled ("Nenhuma adquirente disponível"); waiting on the user/VizzionPay to enable card
