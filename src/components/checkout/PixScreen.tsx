@@ -44,7 +44,7 @@ export function PixScreen({ pix, onDone }: { pix: PixResult; onDone: () => void 
         /* try again on the next tick */
       }
     };
-    const t = setInterval(check, 10000); // gentle: VizzionPay blocks aggressive status polling
+    const t = setInterval(check, 10000); // gentle polling: each check asks LiberPay for a fresh token
     return () => {
       stop = true;
       clearInterval(t);
