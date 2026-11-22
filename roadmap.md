@@ -11,7 +11,7 @@
 - [x] Card fields (number, name, expiry, CVV, installments) on the checkout payment step
 - [x] Payment gateway switched from CrazyPay to VizzionPay (Pix + card + 3DS SDK), keys saved
 - [x] Gateway switched VizzionPay -> LiberPay (Pix), keys saved
-- [ ] LiberPay refuses calls with "IP não autorizado" — waiting on the user/LiberPay to authorize the server (IP whitelist)
-- [ ] Card on LiberPay via the acquirer's secure card SDK — waiting on the acquirer public key (pk_live_...)
+- [x] Gateway switched back LiberPay -> VizzionPay (Pix + card live); test Pix created
 - [x] Project is on GitHub, public: https://github.com/projetoslovable2027-web/sleep-patch-manager (262 files, contents verified identical to the project)
 - [x] Own checkout page /checkout (Identificação → Entrega → Pagamento Pix + resumo) in the store's design, replacing the Vega-link idea
+- [ ] Card on VizzionPay — account has no card acquirer enabled ("Nenhuma adquirente disponível"); waiting on the user/VizzionPay to enable card
