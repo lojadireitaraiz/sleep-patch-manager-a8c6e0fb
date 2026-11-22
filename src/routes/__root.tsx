@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { X_PIXEL_SCRIPT } from "../lib/x-pixel";
+import { GA_INLINE_SCRIPT, GA_SCRIPT_SRC } from "../lib/google-tag";
 
 function NotFoundComponent() {
   return (
@@ -75,20 +77,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
+    // Each content route must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
+      { title: "Patch Sleep - Adesivo Para 8 Horas de Sono" },
+      { name: "description", content: "Durma melhor com Patch Sleep: adesivo natural para noites tranquilas." },
+      { property: "og:title", content: "Patch Sleep - Adesivo Para 8 Horas de Sono" },
+      { property: "og:description", content: "Durma melhor com Patch Sleep: adesivo natural para noites tranquilas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -106,9 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
+        <script async src={GA_SCRIPT_SRC} />
+        <script dangerouslySetInnerHTML={{ __html: GA_INLINE_SCRIPT }} />
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: X_PIXEL_SCRIPT }} />
       </head>
       <body>
         {children}

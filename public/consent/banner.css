@@ -1,0 +1,39 @@
+/* Cookie banner in the store's blue design (Gilroy, #026CC0). */
+.js-notification-cookie-banner { display: none !important; } /* the original store's "Ao navegar você aceita" notice is replaced by this banner */
+.psck {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147482000;
+  max-width: 520px; max-height: calc(100vh - 32px); overflow: auto;
+  background: #fff; color: #111; border: 1px solid #e7e7e7; border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 18px 18px 14px;
+  font-family: Gilroy, "Gilroy", sans-serif; font-size: 14px; line-height: 1.45; outline: none;
+}
+.psck *, .psck *::before, .psck *::after { box-sizing: border-box; }
+.psck p { margin: 0 0 12px; }
+.psck a { color: #026CC0; font-weight: 700; text-decoration: underline; }
+.psck-title { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: #026CC0; }
+.psck-note { background: #e7f3fc; border-radius: 10px; padding: 8px 10px; }
+.psck-actions { display: flex; gap: 10px; }
+.psck-btn {
+  flex: 1 1 0; min-height: 44px; border: 2px solid #026CC0; border-radius: 999px;
+  background: #026CC0; color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+.psck-btn:hover { background: #0157a0; border-color: #0157a0; }
+.psck-btn--ghost { background: #fff; color: #026CC0; }
+.psck-btn--ghost:hover { background: #e7f3fc; color: #0157a0; }
+.psck-link {
+  display: block; margin: 10px auto 0; background: none; border: 0; padding: 4px;
+  color: #026CC0; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
+.psck-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #ececec; cursor: pointer; }
+.psck-row-text { display: flex; flex-direction: column; gap: 2px; }
+.psck-row-text span { color: #6b6b6b; font-size: 13px; }
+.psck-always { color: #026CC0; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.psck-switch {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative;
+  width: 44px; height: 26px; border-radius: 999px; background: #cfcfcf; cursor: pointer; transition: background .2s; margin: 0;
+}
+.psck-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.psck-switch:checked { background: #026CC0; }
+.psck-switch:checked::after { transform: translateX(18px); }
+.psck-switch:disabled { opacity: .5; cursor: not-allowed; }
+.psck-switch:focus-visible, .psck-btn:focus-visible, .psck-link:focus-visible { outline: 3px solid #6cb6e8; outline-offset: 2px; }
