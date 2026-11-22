@@ -6,6 +6,7 @@ import { MobileSummary, OrderSummary } from "@/components/checkout/OrderSummary"
 import { CheckoutFooter, CheckoutHeader, Field, PixIcon, StepCard, type StepState } from "@/components/checkout/parts";
 import { PaidScreen, ThreeDSScreen, type ThreeDS } from "@/components/checkout/CardScreens";
 import { PixScreen } from "@/components/checkout/PixScreen";
+import { threeDsParams } from "@/lib/vizzionpay";
 import { Button } from "@/components/ui/button";
 import { BUMP, MAX_INSTALLMENTS, formatBRL, isValidCep, loadCart, readTracking, saveCart, setQty, summarize, thumb, type CartState } from "@/lib/cart";
 import { CARD_MASKS, MASKS, cardBrand, cardForGateway, emptyCard, emptyForm, validateAddress, validateCard, validateIdentity, type CardErrors, type CardForm, type CheckoutForm, type FieldErrors } from "@/lib/checkout-form";
@@ -280,7 +281,15 @@ function CheckoutPage() {
         if (!res.ok) throw new Error(data.error || "Não foi possível processar o cartão agora. Tente novamente.");
         if (data.status === "PAID") return finishCard(data.code, data.amount, data.transaction ?? null);
         if (data.status === "PENDING_3DS" || data.status === "PENDING") {
-          setThreeDS({ transaction: data.transaction, acsUrl: data.threeDS?.acsUrl, payload: data.threeDS?.payload, code: data.code, amount: data.amount });
+          const publicKey = typeof data.threeDS?.publicKey === "string" ? data.threeDS.publicKey : undefined;
+          const auth = publicKey
+            ? threeDsParams(
+                cardForGateway(card),
+                { zipcode: form.zipcode, street: form.street.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state.trim() },
+                { name: form.name.trim(), email: form.email.trim(), document: form.document, phone: form.phone },
+              )
+            : undefined;
+          setThreeDS({ transaction: data.transaction, publicKey, auth, code: data.code, amount: data.amount });
           window.scrollTo({ top: 0 });
           return;
         }

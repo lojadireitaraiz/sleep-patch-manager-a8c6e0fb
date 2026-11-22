@@ -35,7 +35,8 @@ export function phoneForGateway(phone: string) {
 }
 
 // amount = Σ price × quantity + shippingFee − discount (VizzionPay's rule); all from our cents.
-function baseCharge(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string) {
+// callbackUrl is left out when undefined (local/dev origins: VizzionPay's firewall rejects them).
+function baseCharge(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string | undefined) {
   const { customer, address, tracking = {} } = input;
   const utm = Object.fromEntries(
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].filter((k) => tracking[k]).map((k) => [k, tracking[k]]),
@@ -52,7 +53,7 @@ function baseCharge(order: PricedOrder, input: ChargeInput, identifier: string, 
       document: digits(customer.document),
     },
     products: order.products.map((p) => ({ id: p.code, name: p.name, quantity: p.quantity, price: reais(p.unit_price), physical: true })),
-    callbackUrl,
+    ...(callbackUrl ? { callbackUrl } : {}),
     metadata: {
       provider: "PatchSleep",
       orderId: identifier,
@@ -62,12 +63,12 @@ function baseCharge(order: PricedOrder, input: ChargeInput, identifier: string, 
   };
 }
 
-export function pixReceiveBody(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string) {
+export function pixReceiveBody(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string | undefined) {
   return baseCharge(order, input, identifier, callbackUrl);
 }
 
 // The card goes straight to VizzionPay; it is never stored or logged.
-export function cardReceiveBody(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string, card: CardInput, installments: number, ip: string) {
+export function cardReceiveBody(order: PricedOrder, input: ChargeInput, identifier: string, callbackUrl: string | undefined, card: CardInput, installments: number, ip: string) {
   const base = baseCharge(order, input, identifier, callbackUrl);
   const zip = digits(input.address.zipcode);
   return {
@@ -104,4 +105,39 @@ export function screenStatus(status: unknown) {
   if (s === "EXPIRED" || s === "CANCELED" || s === "CANCELLED") return "CANCELLED";
   if (s === "FAILED" || s === "REJECTED" || s === "REFUNDED" || s === "CHARGED_BACK" || s === "ERROR") return "FAILED";
   return "PENDING";
+}
+
+// What to do after creating a card charge. `transactionStatus` is the stored status (COMPLETED = paid);
+// `needThreeDs` means the browser must run the 3D Secure SDK before the bank decides.
+export type CardOutcome = "PAID" | "NEEDS_3DS" | "PENDING" | "FAILED";
+export function cardOutcome(res: { status?: unknown; transactionStatus?: unknown; needThreeDs?: unknown }): CardOutcome {
+  const s = String(res.status || "").toUpperCase();
+  const t = String(res.transactionStatus || "").toUpperCase();
+  if (t === "COMPLETED") return "PAID";
+  if (res.needThreeDs === true) return "NEEDS_3DS";
+  if (["FAILED", "REJECTED", "CANCELED", "CANCELLED"].includes(s) || ["FAILED", "EXPIRED", "REFUNDED", "CHARGED_BACK"].includes(t)) return "FAILED";
+  return "PENDING";
+}
+
+// "+55 11 98888-7777", the international format the 3DS SDK documents.
+export function phoneIntl(phone: string) {
+  return `+55 ${phoneForGateway(phone).replace(/[()]/g, "")}`;
+}
+
+// Data the browser 3DS SDK needs (card stays in the browser; never sent to our server again or stored).
+export function threeDsParams(card: CardInput, address: ChargeInput["address"], customer: ChargeInput["customer"]) {
+  const zip = digits(address.zipcode);
+  return {
+    card: { number: digits(card.number), holderName: card.holderName, expiration: { month: Number(card.expiryMonth), year: Number(card.expiryYear) } },
+    billingAddress: {
+      street: address.street,
+      number: address.number,
+      neighborhood: address.district,
+      city: address.city,
+      regionCode: address.state.toUpperCase(),
+      country: "BRA",
+      postalCode: `${zip.slice(0, 5)}-${zip.slice(5)}`,
+    },
+    customer: { name: customer.name, email: customer.email, document: digits(customer.document), phone: phoneIntl(customer.phone) },
+  };
 }

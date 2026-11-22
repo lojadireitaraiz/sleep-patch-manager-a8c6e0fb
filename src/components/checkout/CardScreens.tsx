@@ -1,8 +1,9 @@
 import { CheckCircle2, Loader2, Lock } from "@/components/checkout/icons";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/cart";
+import { VIZZIONPAY_3DS_SDK, type threeDsParams } from "@/lib/vizzionpay";
 
 export function PaidScreen({ code, amount, email, transaction, onDone }: { code: string; amount: number; email?: string | undefined; transaction?: string | null | undefined; onDone: () => void }) {
   // Browser mirror of the server Purchase event for confirmed payments, once per transaction (same conversion_id).
@@ -44,20 +45,57 @@ export function PaidScreen({ code, amount, email, transaction, onDone }: { code:
   );
 }
 
-export type ThreeDS = { transaction: string | null; acsUrl?: string; payload?: Record<string, unknown> };
+// publicKey + auth are set when VizzionPay asked for 3D Secure; without them we only wait for the status.
+export type ThreeDS = { transaction: string | null; publicKey?: string | undefined; auth?: ReturnType<typeof threeDsParams> | undefined };
 
-// Bank confirmation (3D Secure): the bank's page opens inside the card below, and we
-// check the payment status every few seconds until it is approved or refused.
+type Sdk = { authenticate: (o: { onChallenge?: () => void; onFailure?: (r: unknown) => void }) => Promise<{ status?: string }>; destroy?: () => void };
+type SdkCtor = new (o: Record<string, unknown>) => Sdk;
+
+function loadSdk(): Promise<SdkCtor> {
+  const w = window as unknown as { VizzionPay3DS?: SdkCtor };
+  if (w.VizzionPay3DS) return Promise.resolve(w.VizzionPay3DS);
+  return new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = VIZZIONPAY_3DS_SDK.src;
+    el.integrity = VIZZIONPAY_3DS_SDK.integrity;
+    el.crossOrigin = "anonymous";
+    el.async = true;
+    el.onload = () => (w.VizzionPay3DS ? resolve(w.VizzionPay3DS) : reject(new Error("sdk")));
+    el.onerror = () => reject(new Error("sdk"));
+    document.head.appendChild(el);
+  });
+}
+
+// Bank confirmation (3D Secure): VizzionPay's SDK opens the bank's challenge on this page; then we
+// check the payment status every few seconds until it is approved or refused (the server decides, never the browser).
 export function ThreeDSScreen({ data, onResult }: { data: ThreeDS; onResult: (status: "PAID" | "FAILED") => void }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const canShowBank = !!data.acsUrl && /^https:\/\//.test(data.acsUrl);
+  const [challenge, setChallenge] = useState(false);
+  const [polling, setPolling] = useState(!data.auth);
+  const resultRef = useRef(onResult);
+  resultRef.current = onResult;
 
   useEffect(() => {
-    if (canShowBank) formRef.current?.submit();
-  }, [canShowBank]);
+    if (!data.auth || !data.publicKey || !data.transaction) return;
+    let sdk: Sdk | null = null;
+    let cancelled = false;
+    loadSdk()
+      .then(async (Ctor) => {
+        if (cancelled) return;
+        sdk = new Ctor({ transactionId: data.transaction, publicKey: data.publicKey, ...data.auth });
+        const r = await sdk.authenticate({ onChallenge: () => setChallenge(true) });
+        if (cancelled) return;
+        if (r?.status === "FAILED") resultRef.current("FAILED");
+        else setPolling(true); // SUCCESS, PENDING or TIMEOUT: ask the server for the final status
+      })
+      .catch(() => !cancelled && setPolling(true));
+    return () => {
+      cancelled = true;
+      sdk?.destroy?.();
+    };
+  }, [data.auth, data.publicKey, data.transaction]);
 
   useEffect(() => {
-    if (!data.transaction) return;
+    if (!polling || !data.transaction) return;
     let stop = false;
     const started = Date.now();
     const t = setInterval(async () => {
@@ -65,35 +103,27 @@ export function ThreeDSScreen({ data, onResult }: { data: ThreeDS; onResult: (st
         const res = await fetch(`/api/public/payment-status?id=${encodeURIComponent(data.transaction!)}`);
         const s = (await res.json()).status as string | undefined;
         if (stop) return;
-        if (s === "PAID") onResult("PAID");
-        else if (s === "FAILED" || s === "CANCELLED" || s === "REFUSED") onResult("FAILED");
+        if (s === "PAID") resultRef.current("PAID");
+        else if (s === "FAILED" || s === "CANCELLED" || s === "REFUSED") resultRef.current("FAILED");
       } catch {
         /* try again on the next tick */
       }
-      if (Date.now() - started > 10 * 60 * 1000) onResult("FAILED");
-    }, 4000);
+      if (Date.now() - started > 10 * 60 * 1000) resultRef.current("FAILED");
+    }, 6000);
     return () => {
       stop = true;
       clearInterval(t);
     };
-  }, [data.transaction, onResult]);
+  }, [polling, data.transaction]);
 
   return (
     <div className="mx-auto max-w-lg">
       <div className="co-card p-5 text-center md:p-6">
         <Lock className="mx-auto size-9 text-primary" aria-hidden="true" />
         <h1 className="mt-2 text-xl font-extrabold text-primary">Confirme a compra com seu banco</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Seu banco pediu uma confirmação de segurança. Siga as instruções abaixo ou no app do banco.</p>
-        {canShowBank && (
-          <>
-            <form ref={formRef} method="POST" action={data.acsUrl} target="co-3ds-frame" className="hidden">
-              {Object.entries(data.payload || {}).map(([k, v]) => (
-                <input key={k} type="hidden" name={k} value={String(v)} />
-              ))}
-            </form>
-            <iframe name="co-3ds-frame" title="Confirmação do banco" className="mt-4 h-[460px] w-full rounded-xl border border-border bg-card" />
-          </>
-        )}
+        <p className="mt-1 text-sm text-muted-foreground">
+          {challenge ? "Siga as instruções do seu banco na janela que abriu ou no app do banco." : "Estamos verificando a segurança do seu cartão com o banco."}
+        </p>
         <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Aguardando a confirmação do banco…
         </p>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain browser module without type declarations
 import { buildOrder } from "../../public/cart/cart-core.js";
-import { cardReceiveBody, phoneForGateway, pixReceiveBody, screenStatus, vizzionHeaders } from "@/lib/vizzionpay";
+import { cardOutcome, cardReceiveBody, phoneForGateway, phoneIntl, pixReceiveBody, screenStatus, threeDsParams, vizzionHeaders } from "@/lib/vizzionpay";
 
 const input = {
   customer: { name: "Maria Souza", email: "maria@email.com", document: "529.982.247-25", phone: "(11) 98888-7777" },
@@ -59,5 +59,36 @@ describe("VizzionPay helpers", () => {
     expect(screenStatus("EXPIRED")).toBe("CANCELLED");
     expect(screenStatus("REJECTED")).toBe("FAILED");
     expect(screenStatus("OK")).toBe("PENDING");
+  });
+});
+
+describe("VizzionPay card outcome", () => {
+  it("a stored COMPLETED status means the card was approved", () => {
+    expect(cardOutcome({ status: "OK", transactionStatus: "COMPLETED" })).toBe("PAID");
+  });
+  it("needThreeDs sends the buyer to the bank confirmation", () => {
+    expect(cardOutcome({ status: "PENDING", transactionStatus: "PENDING", needThreeDs: true })).toBe("NEEDS_3DS");
+  });
+  it("REJECTED or FAILED is a refused card", () => {
+    expect(cardOutcome({ status: "REJECTED" })).toBe("FAILED");
+    expect(cardOutcome({ status: "OK", transactionStatus: "FAILED" })).toBe("FAILED");
+  });
+  it("anything else waits for the final status", () => {
+    expect(cardOutcome({ status: "PENDING", transactionStatus: "PENDING" })).toBe("PENDING");
+  });
+});
+
+describe("VizzionPay 3DS data", () => {
+  it("formats card expiry as numbers, the address for Brazil and the phone with +55", () => {
+    const card = { number: "4111 1111 1111 1111", holderName: "MARIA SOUZA", expiryMonth: "08", expiryYear: "2031", cvv: "123" };
+    const p = threeDsParams(card, input.address, input.customer);
+    expect(p.card).toEqual({ number: "4111111111111111", holderName: "MARIA SOUZA", expiration: { month: 8, year: 2031 } });
+    expect(p.billingAddress).toMatchObject({ regionCode: "SP", country: "BRA", postalCode: "01310-100", neighborhood: "Bela Vista" });
+    expect(p.customer.document).toBe("52998224725");
+    expect(phoneIntl("(11) 98888-7777")).toBe("+55 11 98888-7777");
+  });
+  it("never includes the CVV", () => {
+    const card = { number: "4111111111111111", holderName: "MARIA SOUZA", expiryMonth: "08", expiryYear: "2031", cvv: "123" };
+    expect(JSON.stringify(threeDsParams(card, input.address, input.customer))).not.toContain("cvv");
   });
 });

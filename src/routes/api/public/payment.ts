@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import qrcode from "qrcode-generator";
 import { z } from "zod";
 import { sendXPurchase } from "@/lib/x-conversions";
-import { CRAZYPAY_API, cardChargeBody, crazypayAuth, pixChargeBody, screenStatus } from "@/lib/crazypay";
+import { VIZZIONPAY_API, cardOutcome, cardReceiveBody, pixReceiveBody, screenStatus, vizzionHeaders } from "@/lib/vizzionpay";
 // @ts-expect-error plain browser module without type declarations
 import { buildOrder, isValidCpf, isValidPhone, isValidCep, normalizeCoupon, MAX_INSTALLMENTS } from "../../../../public/cart/cart-core.js";
 
 // Creates the payment for a checkout order (Pix or card). Prices are always
 // recomputed here from the kit list, never taken from the browser.
-// Pix and card are charged through CrazyPay (keys in CRAZYPAY_PUBLIC_KEY and STRIPE_LIVE_API_KEY = secret key, read only here).
-// Card data is passed straight to CrazyPay: never store it, log it or echo it back.
+// Pix and card are charged through VizzionPay (keys in VIZZIONPAY_PUBLIC_KEY / VIZZIONPAY_SECRET_KEY, read only here).
+// Card data is passed straight to VizzionPay: never store it, log it or echo it back.
 
 const digits = (s: string) => s.replace(/\D/g, "");
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -90,46 +90,47 @@ export const Route = createFileRoute("/api/public/payment")({
         const order = buildOrder(items, { coupon: normalizeCoupon(coupon), cep: digits(address.zipcode) }, new URL(request.url).origin);
         if (!order.products.length || order.totals.total <= 0) return json({ error: "Seu carrinho está vazio." }, 400);
 
-        const publicKey = process.env['CRAZYPAY_PUBLIC_KEY'];
-        const secretKey = process.env['STRIPE_LIVE_API_KEY'];
+        const publicKey = process.env["VIZZIONPAY_PUBLIC_KEY"];
+        const secretKey = process.env["VIZZIONPAY_SECRET_KEY"];
         if (!publicKey || !secretKey) return json({ error: "Os pagamentos estão sendo configurados. Tente novamente em breve." }, 503);
 
         const code = "PS" + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 5).toUpperCase();
         const isCard = parsed.data.method === "card";
         if (isCard && !parsed.data.card) return json({ error: "Confira os dados do cartão." }, 400);
         const origin = new URL(request.url).origin;
-        const postbackUrl = `${origin}/api/public/crazypay-webhook`;
+        // Only public https origins: VizzionPay's firewall blocks requests whose callbackUrl points to localhost.
+        const callbackUrl = /^https:\/\//.test(origin) && !/localhost|127\.0\.0\.1/.test(origin) ? `${origin}/api/public/vizzionpay-webhook` : undefined;
         const ip = (request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0]!.trim().slice(0, 45);
         const body = isCard
-          ? cardChargeBody(order, parsed.data, code, postbackUrl, parsed.data.card!, parsed.data.installments, ip)
-          : pixChargeBody(order, parsed.data, code, postbackUrl, ip);
+          ? cardReceiveBody(order, parsed.data, code, callbackUrl, parsed.data.card!, parsed.data.installments, ip)
+          : pixReceiveBody(order, parsed.data, code, callbackUrl);
         const fail = isCard ? "Não foi possível processar o cartão agora. Tente novamente em instantes ou pague com Pix." : "Não foi possível gerar o Pix agora. Tente novamente em instantes.";
         let data: any;
         let httpStatus = 0;
         try {
-          const res = await fetch(`${CRAZYPAY_API}/payment-transaction/create`, {
+          const res = await fetch(`${VIZZIONPAY_API}/${isCard ? "card" : "pix"}/receive`, {
             method: "POST",
-            headers: { "content-type": "application/json", accept: "application/json", authorization: crazypayAuth(publicKey, secretKey) },
+            headers: { "content-type": "application/json", accept: "application/json", ...vizzionHeaders(publicKey, secretKey) },
             body: JSON.stringify(body),
           });
           httpStatus = res.status;
           data = await res.json().catch(() => ({}));
         } catch (err) {
-          console.error("CrazyPay create error", isCard ? "card" : "pix", err instanceof Error ? err.message : "");
+          console.error("VizzionPay create error", isCard ? "card" : "pix", err instanceof Error ? err.message : "");
           return json({ error: fail }, 424);
         }
-        if (httpStatus < 200 || httpStatus >= 300 || data?.success === false || !data?.data) {
-          console.error("CrazyPay create failed", isCard ? "card" : "pix", httpStatus, JSON.stringify(data?.error_messages ?? data?.error ?? "").slice(0, 500));
+        if (httpStatus < 200 || httpStatus >= 300 || !data?.transactionId) {
+          // Never log the request body (it may hold card data); only the gateway's error code and field paths.
+          const paths = Array.isArray(data?.details) ? data.details.map((d: any) => [].concat(d?.path ?? []).join(".")).join(",") : "";
+          console.error("VizzionPay create failed", isCard ? "card" : "pix", httpStatus, String(data?.errorCode ?? ""), String(data?.message ?? "").slice(0, 200), paths);
           const msg = httpStatus === 400 || httpStatus === 422 ? (isCard ? "Confira os dados do cartão e tente novamente." : "Não foi possível gerar o Pix. Confira seus dados e tente novamente.") : fail;
           return json({ error: msg }, 424);
         }
 
-        const sale = data.data;
-        const transaction = typeof sale.id === "string" ? sale.id : null;
-        const amount = (typeof sale.amount === "number" ? sale.amount : order.totals.total) / 100;
-        const status = screenStatus(sale.status);
+        const transaction: string = String(data.transactionId);
+        const amount = order.totals.total / 100;
 
-        // Purchase event for X, sent once per confirmed payment (conversion_id = transaction id, same one the browser sends).
+        // Purchase event for X, sent once per payment (conversion_id = transaction id, same one the browser sends).
         const firePurchase = async (txId: string) =>
           sendXPurchase({
             conversionId: txId,
@@ -151,24 +152,21 @@ export const Route = createFileRoute("/api/public/payment")({
           });
 
         if (isCard) {
-          if (status === "PAID") {
-            if (transaction) await firePurchase(transaction);
+          const outcome = cardOutcome(data);
+          if (outcome === "PAID") {
+            await firePurchase(transaction);
             return json({ status: "PAID", code, amount, transaction });
           }
-          const tds = sale.card?.three_ds;
-          const acsUrl = tds && (tds.acs_url || tds.acsUrl || tds.url || tds.redirect_url);
-          if (typeof acsUrl === "string" && acsUrl.startsWith("https://")) {
-            const payload = tds.payload || tds.acs_payload || tds.form_data;
-            return json({ status: "PENDING_3DS", code, amount, transaction, threeDS: { acsUrl, payload: payload && typeof payload === "object" ? payload : {} } });
-          }
-          if (status === "PENDING" || status === "PROCESSING" || tds) return json({ status: "PENDING", code, amount, transaction });
-          console.error("CrazyPay card refused", status);
+          // The public key is meant for the browser 3DS SDK (the secret key never leaves the server).
+          if (outcome === "NEEDS_3DS") return json({ status: "PENDING_3DS", code, amount, transaction, threeDS: { publicKey } });
+          if (outcome === "PENDING") return json({ status: "PENDING", code, amount, transaction });
+          console.error("VizzionPay card refused", String(data.status ?? ""), String(data.transactionStatus ?? ""));
           return json({ error: "Pagamento recusado pelo banco. Confira os dados, tente outro cartão ou pague com Pix." }, 402);
         }
 
-        const pix = sale.pix?.qr_code;
+        const pix = data.pix?.code;
         if (typeof pix !== "string" || !pix) return json({ error: "Não foi possível gerar o Pix agora. Tente novamente." }, 424);
-        // CrazyPay only returns the copy-and-paste code, so we draw the QR Code from it.
+        // We draw the QR Code from the copy-and-paste code (VizzionPay recommends rendering it from `code`).
         let qrSvg = "";
         try {
           const qr = qrcode(0, "M");
@@ -178,8 +176,9 @@ export const Route = createFileRoute("/api/public/payment")({
         } catch {
           /* the copy-and-paste code still works without the image */
         }
-        if (transaction) await firePurchase(transaction);
-        return json({ transaction, code, amount, status, pix, qrSvg, expiresAt: typeof sale.pix?.expiration_date === "string" && !sale.pix.expiration_date.startsWith("0001") ? sale.pix.expiration_date : null });
+        await firePurchase(transaction);
+        const expiresAt = typeof data.pix?.expiresAt === "string" ? data.pix.expiresAt : null;
+        return json({ transaction, code, amount, status: screenStatus(data.transactionStatus ?? data.status), pix, qrSvg, expiresAt });
       },
     },
   },

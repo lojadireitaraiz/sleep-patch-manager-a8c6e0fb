@@ -1,9 +1,51 @@
 [
- {"capability": "code: store pages, checkout, cart, account screens, routes, tests", "source": "github.com/lojadireitaraiz/sleep-patch-manager", "outcome": "migrate (copied as-is, same TanStack template)", "status": "verified", "next_action": "none"},
- {"capability": "assets: images, fonts, css, js, media", "source": "public/", "outcome": "migrate", "status": "verified", "next_action": "none"},
- {"capability": "database / records", "source": "none detected", "outcome": "not applicable", "status": "verified", "next_action": "none"},
- {"capability": "auth / users", "source": "none (account screens do not save yet)", "outcome": "not applicable", "status": "verified", "next_action": "none"},
- {"capability": "payment gateway CrazyPay (Pix + card)", "source": "src/routes/api/public/payment.ts, payment-status.ts", "outcome": "preserve", "status": "pending", "next_action": "Add CRAZYPAY_PUBLIC_KEY and STRIPE_LIVE_API_KEY (CrazyPay secret key) secrets, then test a live Pix"},
- {"capability": "X conversions API", "source": "src/lib/x-conversions.ts", "outcome": "preserve", "status": "pending", "next_action": "Add X_PIXEL_TOKEN secret if X conversion tracking is wanted"},
- {"capability": "Google Analytics 4, WhatsApp, video embeds", "source": "pages + src/lib/google-tag.ts", "outcome": "preserve as-is", "status": "verified", "next_action": "none"}
+ {
+  "capability": "code: store pages, checkout, cart, account screens, routes, tests",
+  "source": "github.com/lojadireitaraiz/sleep-patch-manager",
+  "outcome": "migrate (copied as-is, same TanStack template)",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "assets: images, fonts, css, js, media",
+  "source": "public/",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "database / records",
+  "source": "none detected",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "auth / users",
+  "source": "none (account screens do not save yet)",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "payment gateway VizzionPay (Pix + card + 3DS)",
+  "source": "user switched from CrazyPay",
+  "outcome": "replaced",
+  "status": "pending",
+  "next_action": "Keys saved and accepted; VizzionPay answered 'Sistema de cobranças em manutenção temporária' on a test Pix. Retry a test Pix when their system is back."
+ },
+ {
+  "capability": "X conversions API",
+  "source": "src/lib/x-conversions.ts",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "Add X_PIXEL_TOKEN secret if X conversion tracking is wanted"
+ },
+ {
+  "capability": "Google Analytics 4, WhatsApp, video embeds",
+  "source": "pages + src/lib/google-tag.ts",
+  "outcome": "preserve as-is",
+  "status": "verified",
+  "next_action": "none"
+ }
 ]
