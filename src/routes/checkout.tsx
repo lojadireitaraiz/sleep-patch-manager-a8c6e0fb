@@ -10,8 +10,11 @@ import { Button } from "@/components/ui/button";
 import { BUMP, MAX_INSTALLMENTS, formatBRL, isValidCep, loadCart, readTracking, saveCart, setQty, summarize, thumb, type CartState } from "@/lib/cart";
 import { CARD_MASKS, MASKS, cardBrand, cardForGateway, emptyCard, emptyForm, validateAddress, validateCard, validateIdentity, type CardErrors, type CardForm, type CheckoutForm, type FieldErrors } from "@/lib/checkout-form";
 
-// Card is paused until the LiberPay acquirer's secure card SDK is set up (LiberPay forbids sending raw card data).
-const CARD_ENABLED = false;
+// The card option is shown, but card charging is paused until the LiberPay acquirer's secure card SDK is set up
+// (LiberPay forbids sending raw card data). While CARD_LIVE is false, card data never leaves the browser.
+const CARD_VISIBLE = true;
+const CARD_LIVE = false;
+const CARD_PAUSED_MSG = "O pagamento com cartão está indisponível no momento. Escolha Pix para finalizar seu pedido, com aprovação imediata.";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -219,6 +222,10 @@ function CheckoutPage() {
         setTimeout(() => document.getElementById(`co-card-${first}`)?.focus(), 0);
         return;
       }
+      if (!CARD_LIVE) {
+        setPayError(CARD_PAUSED_MSG);
+        return;
+      }
     }
     setSubmitting(true);
     setPayError("");
@@ -389,12 +396,12 @@ function CheckoutPage() {
             </form>
           </StepCard>
 
-          <StepCard number={3} title="Pagamento" hint={stateOf(3) === "open" ? (CARD_ENABLED ? "Escolha Pix (aprovação imediata) ou cartão de crédito." : "Pague com Pix, com aprovação imediata.") : "Preencha os passos anteriores para escolher o pagamento."} state={stateOf(3)}>
+          <StepCard number={3} title="Pagamento" hint={stateOf(3) === "open" ? (CARD_VISIBLE ? "Escolha Pix (aprovação imediata) ou cartão de crédito." : "Pague com Pix, com aprovação imediata.") : "Preencha os passos anteriores para escolher o pagamento."} state={stateOf(3)}>
             <div className="space-y-4">
               <div role="radiogroup" aria-label="Forma de pagamento" className="space-y-4 pt-3">
                 <MethodOption
                   selected={method === "pix"}
-                  onSelect={() => setMethod("pix")}
+                  onSelect={() => { setMethod("pix"); setPayError(""); }}
                   icon={<PixIcon className="size-5 text-primary" />}
                   title="Pix"
                   subtitle="QR Code e Copia e Cola"
@@ -405,10 +412,10 @@ function CheckoutPage() {
                     </span>
                   }
                 />
-                {CARD_ENABLED && (
+                {CARD_VISIBLE && (
                 <MethodOption
                   selected={method === "card"}
-                  onSelect={() => setMethod("card")}
+                  onSelect={() => { setMethod("card"); setPayError(""); }}
                   icon={<CreditCard className="size-5 text-primary" aria-hidden="true" />}
                   title="Cartão de crédito"
                   subtitle={`Em até ${MAX_INSTALLMENTS}x de ${formatBRL(summary.total / MAX_INSTALLMENTS)} sem juros`}
