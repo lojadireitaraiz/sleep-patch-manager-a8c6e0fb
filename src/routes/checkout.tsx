@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 
 import { MobileSummary, OrderSummary } from "@/components/checkout/OrderSummary";
 import { CheckoutFooter, CheckoutHeader, Field, PixIcon, StepCard, type StepState } from "@/components/checkout/parts";
-import { PaidScreen, ThreeDSScreen, type ThreeDS } from "@/components/checkout/CardScreens";
+import { PaidScreen } from "@/components/checkout/CardScreens";
 import { PixScreen } from "@/components/checkout/PixScreen";
-import { threeDsParams } from "@/lib/vizzionpay";
 import { Button } from "@/components/ui/button";
 import { BUMP, MAX_INSTALLMENTS, formatBRL, isValidCep, loadCart, readTracking, saveCart, setQty, summarize, thumb, type CartState } from "@/lib/cart";
 import { CARD_MASKS, MASKS, cardBrand, cardForGateway, emptyCard, emptyForm, validateAddress, validateCard, validateIdentity, type CardErrors, type CardForm, type CheckoutForm, type FieldErrors } from "@/lib/checkout-form";
+
+// Card is paused until the LiberPay acquirer's secure card SDK is set up (LiberPay forbids sending raw card data).
+const CARD_ENABLED = false;
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -47,7 +49,6 @@ function CheckoutPage() {
   // Card data stays in memory only (never saved to the browser storage or sent to our server).
   const [card, setCard] = useState<CardForm>(emptyCard);
   const [cardErrors, setCardErrors] = useState<CardErrors>({});
-  const [threeDS, setThreeDS] = useState<(ThreeDS & { code: string; amount: number }) | null>(null);
   const [done, setDone] = useState<{ code: string; amount: number; email: string; transaction: string | null } | null>(null);
   const lastCep = useRef("");
 
@@ -95,7 +96,6 @@ function CheckoutPage() {
 
   const finishCard = useCallback(
     (code: string, amount: number, transaction: string | null) => {
-      setThreeDS(null);
       setCard(emptyCard);
       setCart({ items: [], coupon: null, cep: "", pix: null });
       setDone({ code, amount, email: form.email.trim(), transaction });
@@ -103,28 +103,10 @@ function CheckoutPage() {
     },
     [form.email],
   );
-  const onThreeDSResult = useCallback(
-    (status: "PAID" | "FAILED") => {
-      if (!threeDS) return;
-      if (status === "PAID") return finishCard(threeDS.code, threeDS.amount, threeDS.transaction);
-      setThreeDS(null);
-      setPayError("O banco não confirmou o pagamento. Tente novamente, use outro cartão ou pague com Pix.");
-    },
-    [threeDS, finishCard],
-  );
-
   if (done) {
     return (
       <Shell>
         <PaidScreen code={done.code} amount={done.amount} email={done.email} transaction={done.transaction} onDone={() => (window.location.href = "/")} />
-      </Shell>
-    );
-  }
-
-  if (threeDS) {
-    return (
-      <Shell>
-        <ThreeDSScreen data={threeDS} onResult={onThreeDSResult} />
       </Shell>
     );
   }
@@ -280,19 +262,6 @@ function CheckoutPage() {
       if (method === "card") {
         if (!res.ok) throw new Error(data.error || "Não foi possível processar o cartão agora. Tente novamente.");
         if (data.status === "PAID") return finishCard(data.code, data.amount, data.transaction ?? null);
-        if (data.status === "PENDING_3DS" || data.status === "PENDING") {
-          const publicKey = typeof data.threeDS?.publicKey === "string" ? data.threeDS.publicKey : undefined;
-          const auth = publicKey
-            ? threeDsParams(
-                cardForGateway(card),
-                { zipcode: form.zipcode, street: form.street.trim(), number: form.number.trim(), complement: form.complement.trim(), district: form.district.trim(), city: form.city.trim(), state: form.state.trim() },
-                { name: form.name.trim(), email: form.email.trim(), document: form.document, phone: form.phone },
-              )
-            : undefined;
-          setThreeDS({ transaction: data.transaction, publicKey, auth, code: data.code, amount: data.amount });
-          window.scrollTo({ top: 0 });
-          return;
-        }
         throw new Error("Não foi possível processar o cartão agora. Tente novamente.");
       }
       if (!res.ok || !data.pix) throw new Error(data.error || "Não foi possível concluir o pagamento agora. Tente novamente.");
@@ -420,7 +389,7 @@ function CheckoutPage() {
             </form>
           </StepCard>
 
-          <StepCard number={3} title="Pagamento" hint={stateOf(3) === "open" ? "Escolha Pix (aprovação imediata) ou cartão de crédito." : "Preencha os passos anteriores para escolher o pagamento."} state={stateOf(3)}>
+          <StepCard number={3} title="Pagamento" hint={stateOf(3) === "open" ? (CARD_ENABLED ? "Escolha Pix (aprovação imediata) ou cartão de crédito." : "Pague com Pix, com aprovação imediata.") : "Preencha os passos anteriores para escolher o pagamento."} state={stateOf(3)}>
             <div className="space-y-4">
               <div role="radiogroup" aria-label="Forma de pagamento" className="space-y-4 pt-3">
                 <MethodOption
@@ -436,6 +405,7 @@ function CheckoutPage() {
                     </span>
                   }
                 />
+                {CARD_ENABLED && (
                 <MethodOption
                   selected={method === "card"}
                   onSelect={() => setMethod("card")}
@@ -444,6 +414,7 @@ function CheckoutPage() {
                   subtitle={`Em até ${MAX_INSTALLMENTS}x de ${formatBRL(summary.total / MAX_INSTALLMENTS)} sem juros`}
                   price={formatBRL(summary.total)}
                 />
+                )}
               </div>
 
               <label className={`flex cursor-pointer gap-3 rounded-xl border-2 border-dashed p-4 transition-colors ${hasBump ? "border-success bg-success-soft" : "border-primary/40 bg-primary-soft/50"}`}>

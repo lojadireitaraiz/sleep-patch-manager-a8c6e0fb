@@ -25,9 +25,9 @@ import { Route as SejaUmRevendedorRouteImport } from './routes/seja-um-revendedo
 import { Route as SejaUmaInfluencerRouteImport } from './routes/seja-uma-influencer'
 import { Route as TermosECondicoesRouteImport } from './routes/termos-e-condicoes'
 import { Route as DownloadAnimacaoRouteImport } from './routes/download/animacao'
+import { Route as ApiPublicLiberpayWebhookRouteImport } from './routes/api/public/liberpay-webhook'
 import { Route as ApiPublicPaymentRouteImport } from './routes/api/public/payment'
 import { Route as ApiPublicPaymentStatusRouteImport } from './routes/api/public/payment-status'
-import { Route as ApiPublicVizzionpayWebhookRouteImport } from './routes/api/public/vizzionpay-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -109,6 +109,12 @@ const DownloadAnimacaoRoute = DownloadAnimacaoRouteImport.update({
   path: '/download/animacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLiberpayWebhookRoute =
+  ApiPublicLiberpayWebhookRouteImport.update({
+    id: '/api/public/liberpay-webhook',
+    path: '/api/public/liberpay-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentRoute = ApiPublicPaymentRouteImport.update({
   id: '/api/public/payment',
   path: '/api/public/payment',
@@ -119,12 +125,6 @@ const ApiPublicPaymentStatusRoute = ApiPublicPaymentStatusRouteImport.update({
   path: '/api/public/payment-status',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicVizzionpayWebhookRoute =
-  ApiPublicVizzionpayWebhookRouteImport.update({
-    id: '/api/public/vizzionpay-webhook',
-    path: '/api/public/vizzionpay-webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -143,9 +143,9 @@ export interface FileRoutesByFullPath {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/liberpay-webhook': typeof ApiPublicLiberpayWebhookRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
-  '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -164,9 +164,9 @@ export interface FileRoutesByTo {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/liberpay-webhook': typeof ApiPublicLiberpayWebhookRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
-  '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -186,9 +186,9 @@ export interface FileRoutesById {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/liberpay-webhook': typeof ApiPublicLiberpayWebhookRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
-  '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -209,9 +209,9 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/liberpay-webhook'
     | '/api/public/payment'
     | '/api/public/payment-status'
-    | '/api/public/vizzionpay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -230,9 +230,9 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/liberpay-webhook'
     | '/api/public/payment'
     | '/api/public/payment-status'
-    | '/api/public/vizzionpay-webhook'
   id:
     | '__root__'
     | '/'
@@ -251,9 +251,9 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/liberpay-webhook'
     | '/api/public/payment'
     | '/api/public/payment-status'
-    | '/api/public/vizzionpay-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -273,9 +273,9 @@ export interface RootRouteChildren {
   SejaUmaInfluencerRoute: typeof SejaUmaInfluencerRoute
   TermosECondicoesRoute: typeof TermosECondicoesRoute
   DownloadAnimacaoRoute: typeof DownloadAnimacaoRoute
+  ApiPublicLiberpayWebhookRoute: typeof ApiPublicLiberpayWebhookRoute
   ApiPublicPaymentRoute: typeof ApiPublicPaymentRoute
   ApiPublicPaymentStatusRoute: typeof ApiPublicPaymentStatusRoute
-  ApiPublicVizzionpayWebhookRoute: typeof ApiPublicVizzionpayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadAnimacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/liberpay-webhook': {
+      id: '/api/public/liberpay-webhook'
+      path: '/api/public/liberpay-webhook'
+      fullPath: '/api/public/liberpay-webhook'
+      preLoaderRoute: typeof ApiPublicLiberpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment': {
       id: '/api/public/payment'
       path: '/api/public/payment'
@@ -404,13 +411,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/payment-status'
       fullPath: '/api/public/payment-status'
       preLoaderRoute: typeof ApiPublicPaymentStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/vizzionpay-webhook': {
-      id: '/api/public/vizzionpay-webhook'
-      path: '/api/public/vizzionpay-webhook'
-      fullPath: '/api/public/vizzionpay-webhook'
-      preLoaderRoute: typeof ApiPublicVizzionpayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -433,9 +433,9 @@ const rootRouteChildren: RootRouteChildren = {
   SejaUmaInfluencerRoute: SejaUmaInfluencerRoute,
   TermosECondicoesRoute: TermosECondicoesRoute,
   DownloadAnimacaoRoute: DownloadAnimacaoRoute,
+  ApiPublicLiberpayWebhookRoute: ApiPublicLiberpayWebhookRoute,
   ApiPublicPaymentRoute: ApiPublicPaymentRoute,
   ApiPublicPaymentStatusRoute: ApiPublicPaymentStatusRoute,
-  ApiPublicVizzionpayWebhookRoute: ApiPublicVizzionpayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

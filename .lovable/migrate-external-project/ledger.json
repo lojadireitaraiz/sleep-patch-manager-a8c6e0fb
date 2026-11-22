@@ -28,11 +28,11 @@
   "next_action": "none"
  },
  {
-  "capability": "payment gateway VizzionPay (Pix + card + 3DS)",
-  "source": "user switched from CrazyPay",
+  "capability": "payment gateway LiberPay (Pix; card paused)",
+  "source": "user switched VizzionPay -> LiberPay",
   "outcome": "replaced",
   "status": "pending",
-  "next_action": "Keys saved and accepted; VizzionPay answered 'Sistema de cobranças em manutenção temporária' on a test Pix. Retry a test Pix when their system is back."
+  "next_action": "Whitelist the server's outgoing IP in the LiberPay portal (or ask LiberPay to lift the IP check); card needs the acquirer's public key"
  },
  {
   "capability": "X conversions API",
