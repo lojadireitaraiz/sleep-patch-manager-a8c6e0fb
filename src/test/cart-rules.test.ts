@@ -62,8 +62,8 @@ describe("checkout order", () => {
     const { buildOrder } = await import("../../public/cart/cart-core.js");
     const o = buildOrder([{ id: "kit-1", qty: 1 }], { coupon: "PRIMEIRA15", cep: "01310000" }, "https://loja.com");
     expect(o.products[0]).toMatchObject({ code: "kit-1", unit_price: 5900, quantity: 1, image_url: "https://loja.com/images/adesivo-patch-sleep-principal.webp" });
-    expect(o.totals).toMatchObject({ currency: "BRL", shipping: 1990, discount: 885 });
-    expect(o.totals.total).toBe(5900 + 1990 - 885);
+    expect(o.totals).toMatchObject({ currency: "BRL", shipping: 990, discount: 885 });
+    expect(o.totals.total).toBe(5900 + 990 - 885);
   });
 
   it("2 Pacotes kit ships free, so the order is exactly R$97", async () => {

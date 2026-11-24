@@ -13,11 +13,11 @@ const recompute = (b: { products: { price: number; quantity: number }[]; shippin
   Math.round((b.products.reduce((s, p) => s + p.price * p.quantity, 0) + (b.shippingFee ?? 0) - (b.discount ?? 0)) * 100) / 100;
 
 describe("VizzionPay Pix charge", () => {
-  it("1 pacote + frete is charged R$78,90 with R$19,90 shipping", () => {
+  it("1 pacote + frete is charged R$68,90 with R$9,90 shipping", () => {
     const body = pixReceiveBody(buildOrder([{ id: "kit-1", qty: 1 }], { cep: "01310100" }), input, "PS1", hook);
-    expect(body.amount).toBe(78.9);
-    expect(body.shippingFee).toBe(19.9);
-    expect(recompute(body)).toBe(78.9);
+    expect(body.amount).toBe(68.9);
+    expect(body.shippingFee).toBe(9.9);
+    expect(recompute(body)).toBe(68.9);
     expect(body.callbackUrl).toBe(hook);
     expect(body.identifier).toBe("PS1");
   });

@@ -1,6 +1,6 @@
 // Pure cart rules (no DOM). Shared by the cart drawer and its tests.
 export const FREE_SHIPPING_MIN = 97;
-export const FLAT_SHIPPING = 19.9;
+export const FLAT_SHIPPING = 9.9;
 export const MAX_INSTALLMENTS = 5;
 export const COUPONS = { PRIMEIRA15: 0.15 };
 export const PRODUCT_NAME = "Patch Sleep";
