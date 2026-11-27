@@ -153,48 +153,6 @@
             transform: scale(0.99);
         }
 
-        /* Quick Samples */
-        .samples-container {
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px dashed #ebebeb;
-            text-align: center;
-        }
-
-        .samples-title {
-            font-size: 11.5px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #888888;
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
-        }
-
-        .samples-chips {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .chip-sample {
-            background: #f5f5f5;
-            color: #444444;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .chip-sample:hover {
-            background: #026CC0;
-            color: #ffffff;
-            border-color: #026CC0;
-        }
-
         /* Result View */
         .tracking-result-box {
             display: none;
@@ -507,14 +465,6 @@
                 </button>
             </form>
 
-            <div class="samples-container">
-                <div class="samples-title">Ou teste com um código de exemplo:</div>
-                <div class="samples-chips">
-                    <button type="button" class="chip-sample" onclick="fillAndTrack('PS84920193BR', 'cliente@patchsleep.com.br')">PS84920193BR (Em trânsito)</button>
-                    <button type="button" class="chip-sample" onclick="fillAndTrack('PS29481024BR', '123.456.789-00')">PS29481024BR (Saiu p/ entrega)</button>
-                    <button type="button" class="chip-sample" onclick="fillAndTrack('PS66104829BR', 'mariasilva@gmail.com')">PS66104829BR (Entregue)</button>
-                </div>
-            </div>
         </div>
 
         <!-- Result View (toggled on search) -->
@@ -646,13 +596,6 @@
                 ]
             }
         };
-
-        function fillAndTrack(code, id) {
-            inputOrder.value = code;
-            inputId.value = id;
-            updateButtonState();
-            doTrack();
-        }
 
         function doTrack() {
             const rawCode = (inputOrder.value || inputId.value).trim().toUpperCase();
