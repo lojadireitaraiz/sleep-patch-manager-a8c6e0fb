@@ -15,7 +15,6 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as GarantiaRouteImport } from './routes/garantia'
-import { Route as GarantiaGummyRouteImport } from './routes/garantia-gummy'
 import { Route as GarantiaPatchSleepRouteImport } from './routes/garantia-patch-sleep'
 import { Route as PerguntasFrequentesRouteImport } from './routes/perguntas-frequentes'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
@@ -57,11 +56,6 @@ const EntrarRoute = EntrarRouteImport.update({
 const GarantiaRoute = GarantiaRouteImport.update({
   id: '/garantia',
   path: '/garantia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GarantiaGummyRoute = GarantiaGummyRouteImport.update({
-  id: '/garantia-gummy',
-  path: '/garantia-gummy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GarantiaPatchSleepRoute = GarantiaPatchSleepRouteImport.update({
@@ -133,7 +127,6 @@ export interface FileRoutesByFullPath {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/garantia': typeof GarantiaRoute
-  '/garantia-gummy': typeof GarantiaGummyRoute
   '/garantia-patch-sleep': typeof GarantiaPatchSleepRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -154,7 +147,6 @@ export interface FileRoutesByTo {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/garantia': typeof GarantiaRoute
-  '/garantia-gummy': typeof GarantiaGummyRoute
   '/garantia-patch-sleep': typeof GarantiaPatchSleepRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -176,7 +168,6 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/garantia': typeof GarantiaRoute
-  '/garantia-gummy': typeof GarantiaGummyRoute
   '/garantia-patch-sleep': typeof GarantiaPatchSleepRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
@@ -199,7 +190,6 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/garantia'
-    | '/garantia-gummy'
     | '/garantia-patch-sleep'
     | '/perguntas-frequentes'
     | '/politica-de-privacidade'
@@ -220,7 +210,6 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/garantia'
-    | '/garantia-gummy'
     | '/garantia-patch-sleep'
     | '/perguntas-frequentes'
     | '/politica-de-privacidade'
@@ -241,7 +230,6 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/garantia'
-    | '/garantia-gummy'
     | '/garantia-patch-sleep'
     | '/perguntas-frequentes'
     | '/politica-de-privacidade'
@@ -263,7 +251,6 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   EntrarRoute: typeof EntrarRoute
   GarantiaRoute: typeof GarantiaRoute
-  GarantiaGummyRoute: typeof GarantiaGummyRoute
   GarantiaPatchSleepRoute: typeof GarantiaPatchSleepRoute
   PerguntasFrequentesRoute: typeof PerguntasFrequentesRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
@@ -320,13 +307,6 @@ declare module '@tanstack/react-router' {
       path: '/garantia'
       fullPath: '/garantia'
       preLoaderRoute: typeof GarantiaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/garantia-gummy': {
-      id: '/garantia-gummy'
-      path: '/garantia-gummy'
-      fullPath: '/garantia-gummy'
-      preLoaderRoute: typeof GarantiaGummyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/garantia-patch-sleep': {
@@ -423,7 +403,6 @@ const rootRouteChildren: RootRouteChildren = {
   CriarContaRoute: CriarContaRoute,
   EntrarRoute: EntrarRoute,
   GarantiaRoute: GarantiaRoute,
-  GarantiaGummyRoute: GarantiaGummyRoute,
   GarantiaPatchSleepRoute: GarantiaPatchSleepRoute,
   PerguntasFrequentesRoute: PerguntasFrequentesRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
