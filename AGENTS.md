@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- The public X/Twitter CSV catalog derives standalone products and prices from the shared cart KITS; keep catalog JPEG copies beside their source photos and omit conditional checkout offers. Why: scheduled imports must match purchasable products without duplicating pricing rules.
+
 - Store pages are the original HTML files in `src/site/`, served raw by route server handlers via `src/lib/static-page.ts`; their CSS/JS/images/fonts/media live in `public/` at the same paths the HTML references. Why: the site is a verbatim copy of an existing store and must render identically.
 - Store images stay as real files in `public/images/`, never `/__l5e/` CDN asset pointers. Why: the site is also deployed outside Lovable (Vercel), where `/__l5e/` URLs do not exist.
 - The splat route `$.tsx` returns the home page for unknown paths. Why: mirrors the original server's catch-all fallback.

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Create a public CSV catalog for X/Twitter with every standalone kit, current prices, images and purchase links
+- [ ] Deploy the new catalog URL on patchsleep.shop through Vercel — waiting on the external deployment
+
 - [x] Remove the search (magnifying glass) icon from the header on every page
 - [x] Remove the "Cabelo, Pele e Unha" category block the user marked on the home page
 - [x] Remove the three promo banners from the mobile menu drawer

@@ -24,6 +24,7 @@ import { Route as SejaUmRevendedorRouteImport } from './routes/seja-um-revendedo
 import { Route as SejaUmaInfluencerRouteImport } from './routes/seja-uma-influencer'
 import { Route as TermosECondicoesRouteImport } from './routes/termos-e-condicoes'
 import { Route as DownloadAnimacaoRouteImport } from './routes/download/animacao'
+import { Route as ApiPublicCatalogoTwitterDotcsvRouteImport } from './routes/api/public/catalogo-twitter[.]csv'
 import { Route as ApiPublicPaymentRouteImport } from './routes/api/public/payment'
 import { Route as ApiPublicPaymentStatusRouteImport } from './routes/api/public/payment-status'
 import { Route as ApiPublicVizzionpayWebhookRouteImport } from './routes/api/public/vizzionpay-webhook'
@@ -103,6 +104,12 @@ const DownloadAnimacaoRoute = DownloadAnimacaoRouteImport.update({
   path: '/download/animacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCatalogoTwitterDotcsvRoute =
+  ApiPublicCatalogoTwitterDotcsvRouteImport.update({
+    id: '/api/public/catalogo-twitter.csv',
+    path: '/api/public/catalogo-twitter.csv',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentRoute = ApiPublicPaymentRouteImport.update({
   id: '/api/public/payment',
   path: '/api/public/payment',
@@ -136,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/catalogo-twitter.csv': typeof ApiPublicCatalogoTwitterDotcsvRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
   '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/catalogo-twitter.csv': typeof ApiPublicCatalogoTwitterDotcsvRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
   '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/seja-uma-influencer': typeof SejaUmaInfluencerRoute
   '/termos-e-condicoes': typeof TermosECondicoesRoute
   '/download/animacao': typeof DownloadAnimacaoRoute
+  '/api/public/catalogo-twitter.csv': typeof ApiPublicCatalogoTwitterDotcsvRoute
   '/api/public/payment': typeof ApiPublicPaymentRoute
   '/api/public/payment-status': typeof ApiPublicPaymentStatusRoute
   '/api/public/vizzionpay-webhook': typeof ApiPublicVizzionpayWebhookRoute
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/catalogo-twitter.csv'
     | '/api/public/payment'
     | '/api/public/payment-status'
     | '/api/public/vizzionpay-webhook'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/catalogo-twitter.csv'
     | '/api/public/payment'
     | '/api/public/payment-status'
     | '/api/public/vizzionpay-webhook'
@@ -239,6 +251,7 @@ export interface FileRouteTypes {
     | '/seja-uma-influencer'
     | '/termos-e-condicoes'
     | '/download/animacao'
+    | '/api/public/catalogo-twitter.csv'
     | '/api/public/payment'
     | '/api/public/payment-status'
     | '/api/public/vizzionpay-webhook'
@@ -260,6 +273,7 @@ export interface RootRouteChildren {
   SejaUmaInfluencerRoute: typeof SejaUmaInfluencerRoute
   TermosECondicoesRoute: typeof TermosECondicoesRoute
   DownloadAnimacaoRoute: typeof DownloadAnimacaoRoute
+  ApiPublicCatalogoTwitterDotcsvRoute: typeof ApiPublicCatalogoTwitterDotcsvRoute
   ApiPublicPaymentRoute: typeof ApiPublicPaymentRoute
   ApiPublicPaymentStatusRoute: typeof ApiPublicPaymentStatusRoute
   ApiPublicVizzionpayWebhookRoute: typeof ApiPublicVizzionpayWebhookRoute
@@ -372,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadAnimacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/catalogo-twitter.csv': {
+      id: '/api/public/catalogo-twitter.csv'
+      path: '/api/public/catalogo-twitter.csv'
+      fullPath: '/api/public/catalogo-twitter.csv'
+      preLoaderRoute: typeof ApiPublicCatalogoTwitterDotcsvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment': {
       id: '/api/public/payment'
       path: '/api/public/payment'
@@ -412,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   SejaUmaInfluencerRoute: SejaUmaInfluencerRoute,
   TermosECondicoesRoute: TermosECondicoesRoute,
   DownloadAnimacaoRoute: DownloadAnimacaoRoute,
+  ApiPublicCatalogoTwitterDotcsvRoute: ApiPublicCatalogoTwitterDotcsvRoute,
   ApiPublicPaymentRoute: ApiPublicPaymentRoute,
   ApiPublicPaymentStatusRoute: ApiPublicPaymentStatusRoute,
   ApiPublicVizzionpayWebhookRoute: ApiPublicVizzionpayWebhookRoute,
