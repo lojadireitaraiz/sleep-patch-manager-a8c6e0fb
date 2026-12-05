@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Install Meta Pixel 2106672070072170 with consent-gated PageView and verified Purchase via browser + Conversions API
 - [x] Create a public CSV catalog for X/Twitter with every standalone kit, current prices, images and purchase links
 - [ ] Deploy the new catalog URL on patchsleep.shop through Vercel — waiting on the external deployment
 
