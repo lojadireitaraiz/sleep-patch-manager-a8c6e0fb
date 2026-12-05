@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { META_PIXEL_SRC } from "../lib/meta-pixel";
 import { X_PIXEL_SCRIPT } from "../lib/x-pixel";
 import { GA_INLINE_SCRIPT, GA_SCRIPT_SRC } from "../lib/google-tag";
 
@@ -111,6 +112,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: GA_INLINE_SCRIPT }} />
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: X_PIXEL_SCRIPT }} />
+        <script type="module" src={META_PIXEL_SRC} />
       </head>
       <body>
         {children}
